@@ -57,6 +57,8 @@ With the following software and hardware list you can run all code files present
 | -------- | -------------------------------------------------------------------------------------| -----------------------------------|
 |  1 - 12  |   	Python 3.7+ (MLflow 1.18), Docker                                         			  | Windows, Mac OS X, and Linux (Any) |
 
+**This branch** (`book-stable-1.30`) runs the book's code on MLflow 1.30.1 and Python 3.10 with fully pinned dependencies. See [CHANGES-FROM-BOOK.md](CHANGES-FROM-BOOK.md) for what differs from the printed text and why.
+
 We also provide a PDF file that has color images of the screenshots/diagrams used in this book. [Click here to download it]( https://static.packt-cdn.com/downloads/9781800560796_ColorImages.pdf).
 
 
