@@ -7,3 +7,6 @@ dependencies:
   - pip:
     # Fully pinned dependency set for MLflow 1.30.1 (generated from requirements.in).
     - -r requirements.txt
+# MLflow reuses one conda environment for every project whose conda.yaml has the same
+# contents; it does not look at requirements.txt. The name above is therefore different
+# in each project that has different requirements.
