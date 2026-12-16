@@ -18,8 +18,23 @@ this repository uses, so commands should work as printed.
 
 Each chapter section below ends with a "Checked on this branch" paragraph. Everything
 listed there was run on Linux (amd64) from a fresh clone, as a normal (non-root) user,
-with Docker (Compose plugin), conda and Python 3.10, and with the locks installed by
-plain `pip install -r requirements.txt`.
+with Docker 29 and its Compose plugin, conda 23.3 and Python 3.10. The locks were
+installed into new virtual environments with plain `pip install -r requirements.txt`
+(pip 22.3).
+
+A new installation gives you newer tools than these, so they were tried as well:
+
+- pip 26.3 installs the same locks, except the Feast one of Chapter 7, which needs a
+  pip older than 24.1 (see Chapter 7).
+- conda 26.11 from conda-forge, with `conda-forge` as its only configured channel (as
+  in Miniforge), builds the project environments of Chapters 7 and 8 and runs both
+  projects. A current Miniconda first asks you to accept Anaconda's terms of service
+  (see the note in Chapter 7). They were not accepted for this check, so no environment
+  was built with Miniconda itself.
+- In an environment created by a current conda, `pip install -r requirements.txt` ends
+  with `wheel ... requires packaging>=24.0, but you have packaging 21.3`. MLflow 1.30.1
+  needs the older `packaging`. The examples do not use `wheel`, and the message can be
+  ignored.
 
 Three kinds of things could not be run and are marked as such: everything that needs a
 Databricks workspace (Chapters 10 and 12), everything that needs an AWS account (the
@@ -146,6 +161,11 @@ that shell (`conda init`), or `MLFLOW_CONDA_HOME` has to point at the conda
 installation. Otherwise MLflow activates the virtualenv again instead of the project's
 conda environment, and the steps fail with missing modules.
 
+A current Miniconda (conda 26.10 was tried) does not create any environment until you
+have accepted Anaconda's terms of service for its default channels. `mlflow run` cannot
+ask you that question, and stops with `CondaToSNonInteractiveError`. The message lists
+the `conda tos accept` commands to run first.
+
 The lock uses Great Expectations 0.16.6, the release contemporary with MLflow 1.30.1;
 the checks in `check_verify_data.py` run on it unchanged. Running the pipeline rewrites
 `data/raw`, `data/staging` and `data/training` from the stored snapshot. The copies in
@@ -161,6 +181,18 @@ The feature definitions use the Feast 0.10 API, so this folder has its own
 `requirements.txt` with `feast==0.10.8`. Feast 0.10 is not compatible with protobuf 4
 or pandas 2, so the lock holds both back. Install it in a separate environment from
 the MLflow projects.
+
+Feast 0.10.8 declares one of its dependencies as `tenacity>=7.*`. pip 24.1 and later
+reject that form and stop with `No matching distribution found for feast==0.10.8`. Use
+an older pip in that environment:
+
+```bash
+python -m pip install "pip<24.1"
+```
+
+```bash
+pip install -r requirements.txt
+```
 
 Checked on this branch: `feast apply` registers the entity and feature view, and
 `add_features.ipynb` runs top to bottom. As in the book's original output, the
@@ -188,6 +220,9 @@ unavailable`. Pass it with `-e MLFLOW_TRACKING_URI=<tracking server URL>` on
 `docker run`. On Linux, `--network host` lets the container reach a server that
 listens on `localhost`. The container builds its conda environment when it starts, so
 it needs network access at that point.
+
+The training step prints `You are using an unsupported version of xgboost`. As in the
+notebooks of Chapters 4 and 5, it can be ignored.
 
 Checked on this branch: with `mlflow server --backend-store-uri sqlite:///mlflow_db
 --default-artifact-root ./tmp/` running, `mlflow run .` builds the conda environment,
