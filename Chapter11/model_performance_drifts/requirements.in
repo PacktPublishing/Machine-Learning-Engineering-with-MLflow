@@ -10,6 +10,10 @@ setuptools<81
 evidently==0.1.19.dev0
 # That Evidently release uses NumPy names that NumPy 1.24 removed.
 numpy<1.24
+# It also asks for the dataclasses backport, whose newest releases (0.7 and 0.8) are
+# for Python 3.6 only: pip refuses to install them on Python 3.10. Release 0.6
+# installs, and Python uses its own dataclasses module in any case.
+dataclasses<0.7
 xgboost
 scikit-learn
 pandas

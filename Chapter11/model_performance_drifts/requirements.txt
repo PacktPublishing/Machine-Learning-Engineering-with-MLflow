@@ -52,8 +52,10 @@ cycler==0.11.0
     # via matplotlib
 databricks-cli==0.17.6
     # via mlflow
-dataclasses==0.8
-    # via evidently
+dataclasses==0.6
+    # via
+    #   -r requirements.in
+    #   evidently
 debugpy==1.6.7
     # via ipykernel
 decorator==5.1.1
