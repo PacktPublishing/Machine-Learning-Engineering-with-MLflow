@@ -3,5 +3,6 @@
 
 # Allow files and directories
 !./scripts/*.sh
+!requirements.txt
 
 # ignore unnecessary files inside the folders

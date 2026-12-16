@@ -1,11 +1,14 @@
-FROM python:3.7
+FROM python:3.10-slim
 
 EXPOSE 5000
 
 ARG MLFLOW_VERSION
 ARG SERVER_DIR=/server
 
-RUN pip install mlflow==$MLFLOW_VERSION psycopg2==2.8.* && \
+# requirements.txt pins the server's dependencies to a tested set (generated from
+# requirements.in). MLFLOW_VERSION has to match the MLflow version pinned there.
+COPY ./requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt "mlflow==${MLFLOW_VERSION}" && \
     mkdir -p ${SERVER_DIR}
 
 COPY ./scripts/wait-for-it.sh ${SERVER_DIR}/
