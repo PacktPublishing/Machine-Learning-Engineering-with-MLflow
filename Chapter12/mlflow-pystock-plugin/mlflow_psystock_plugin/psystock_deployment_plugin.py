@@ -8,7 +8,7 @@ class PluginDeploymentClient(BaseDeploymentClient):
     def create_deployment(self, name, model_uri, flavor=None, config=None):
         if config and config.get("raiseError") == "True":
             raise RuntimeError("Error requested")
-        return {"name": f_deployment_name, "flavor": flavor}
+        return {"name": p_deployment_name, "flavor": flavor}
 
     def delete_deployment(self, name):
         return None
@@ -19,7 +19,7 @@ class PluginDeploymentClient(BaseDeploymentClient):
     def list_deployments(self):
         if os.environ.get("raiseError") == "True":
             raise RuntimeError("Error requested")
-        return [f_deployment_name]
+        return [p_deployment_name]
 
     def get_deployment(self, name):
         return {"key1": "val1", "key2": "val2"}

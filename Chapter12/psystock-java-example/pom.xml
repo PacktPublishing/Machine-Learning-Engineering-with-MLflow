@@ -18,7 +18,7 @@
     <dependency>
       <groupId>org.mlflow</groupId>
       <artifactId>mlflow-client</artifactId>
-      <version>1.17.0</version>
+      <version>1.30.1</version>
   </dependency>
   </dependencies>
 
@@ -31,10 +31,38 @@
         <configuration>
           <archive>
             <manifest>
-              <mainClass>ai.psystock.jclient</mainClass>
+              <mainClass>ai.psystock.jclient.Main</mainClass>
             </manifest>
           </archive>
         </configuration>
+      </plugin>
+      <!-- Puts the MLflow client and its dependencies into the JAR, so that
+           "java -jar target/java-maven-command-line-1.0-SNAPSHOT.jar" can run. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.4.1</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <createDependencyReducedPom>false</createDependencyReducedPom>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
