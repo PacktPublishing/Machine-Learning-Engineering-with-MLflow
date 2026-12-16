@@ -5,8 +5,7 @@
 mlflow==1.30.1
 # MLflow 1.x imports pkg_resources, which newer setuptools releases no longer ship.
 setuptools<81
-# Newest scikit-learn release that MLflow 1.30.1 was tested with.
-scikit-learn<=1.1.2
+scikit-learn
 pandas
 numpy
 scipy
