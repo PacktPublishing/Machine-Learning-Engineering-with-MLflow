@@ -14,6 +14,26 @@ working by moving to the last MLflow 1.x release and pinning everything around i
 MLflow 1.30.1 keeps the MLflow APIs and command-line options that the book's code in
 this repository uses, so commands should work as printed.
 
+## How this branch was checked
+
+Each chapter section below ends with a "Checked on this branch" paragraph. Everything
+listed there was run on Linux (amd64) from a fresh clone, as a normal (non-root) user,
+with Docker (Compose plugin), conda and Python 3.10, and with the locks installed by
+plain `pip install -r requirements.txt`.
+
+Three kinds of things could not be run and are marked as such: everything that needs a
+Databricks workspace (Chapters 10 and 12), everything that needs an AWS account (the
+SageMaker part of Chapter 9), and the Travis CI files. macOS, Windows and ARM machines
+were not tested.
+
+## Notebooks
+
+Every notebook starts with a "Stable branch note". It says in which environment the
+notebook was checked and lists what changed in that notebook. All notebooks were run
+from top to bottom on this branch and saved with their outputs, so the outputs in the
+repository come from MLflow 1.30.1 and do not match the book's screenshots line for
+line.
+
 ## How dependencies are pinned
 
 Each project folder has two files:
@@ -37,13 +57,13 @@ was released, which is what keeps the set mutually compatible.
 | `Dockerfile` | Base image pinned to `jupyter/scipy-notebook:python-3.10.11`; installs from `requirements.txt` | `pip install sklearn` no longer installs scikit-learn, and unpinned `mlflow` pulled an incompatible release |
 | `stockpred/Dockerfile` | Base image pinned to `continuumio/miniconda3:23.3.1-0`; installs from `requirements.txt` | The original had a missing line continuation and an unquoted `>=`, so the image did not build |
 | `stockpred/train.py` | `acquire_training_data()` reads `data/btc_usd.csv` instead of downloading from Yahoo Finance | Yahoo changed its API after publication and the download broke. The CSV holds the same 2019-07-01 to 2019-09-30 BTC-USD window the book used |
-| `stockpred/Makefile` | `serve` recipe line starts with a tab | It started with a space, which `make` rejects |
+| `stockpred/Makefile` | `serve` recipe line starts with a tab and passes `--env-manager local` | It started with a space, which `make` rejects. For the flag, see "Serving" under Chapter 9 |
 | `run.sh` | Marked executable | |
 
-Checked on this branch: the Jupyter image and the `stockpred` image build,
-`mlflow run .` completes inside the Docker environment, `mlflow models serve` answers
-a prediction request, and the notebook runs top to bottom against the pinned
-dependencies.
+Checked on this branch: the Jupyter image and the `stockpred` image build, the
+notebook runs top to bottom inside the Jupyter image, `mlflow run .` completes inside
+the Docker environment, and `mlflow models serve` with `--env-manager local` answers a
+prediction request.
 
 ## Chapters 3, 4 and 5 (the `gradflow` workbench)
 
@@ -69,17 +89,20 @@ too.
 
 | Notebook | Change | Why |
 |---|---|---|
-| `Chapter03/gradflow/notebooks/randomizer_model/` | Removed from the repository | It was an incomplete saved model (its pickle file is git-ignored), and it made `stockpred_randomizer.ipynb` fail with `Path 'randomizer_model' already exists and is not empty`. The notebook creates the folder; delete it before running the notebook a second time |
+| `Chapter03/gradflow/notebooks/randomizer_model/` | Removed from the repository | It was an incomplete saved model (its pickle file is git-ignored), and it made `stockpred_randomizer.ipynb` fail with `Path 'randomizer_model' already exists and is not empty`. The notebook creates the folder (now git-ignored); delete it before running the notebook a second time |
 | `Chapter04/.../retrieve_training_data.ipynb` | Reads `btc_usd_2014_2020.csv` (new, stored next to the notebook) instead of downloading from Yahoo Finance. Last cell fixed: indentation, an undefined variable and a missing `mlflow.start_run()` | Yahoo changed its API after publication and the download broke |
 | `Chapter04` and `Chapter05` `mlflow_run_keras.ipynb` | `Adam(learning_rate=...)` instead of `Adam(lr=...)`. Chapter 5 copy: `verbose=0` (it was a syntax error), and the model is loaded from the run the notebook just created instead of a hard-coded path | Current Keras ignores `lr` |
 | `Chapter05/.../models_under_the_hood_mlflow.ipynb` | Loads the digits dataset (`digits` was undefined); the `MLmodel` listing moved from a code cell to a text cell | The listing is YAML and cannot be executed |
 | `Chapter05/.../random_custom_logging_model.ipynb` | Added the missing imports and the cell that loads `training_data.csv` | The notebook used names it never defined |
 
-Running `retrieve_training_data.ipynb` rewrites `training_data.csv`. The result differs
-from the committed file in about 60 of its 2,281 rows, because Yahoo has corrected its
-BTC-USD history since 2021 (the book's download had four days missing). The committed
-`training_data.csv` is unchanged, so the other notebooks use the book's data unless you
-re-run this one.
+`btc_usd_2014_2020.csv` holds today's Yahoo Finance prices for the 2,295 days of the
+book's download (2014-09-17 to 2021-01-01). Running `retrieve_training_data.ipynb`
+therefore rewrites `training_data.csv` with exactly the contents it has in the
+repository, and the other notebooks keep using the book's data
+(`mlflow_run_logistic_regression.ipynb` still prints the book's F1 score, 0.6634). To
+get that exact file, the snapshot leaves out four days that were missing from the
+book's download (2020-04-17, 2020-10-09, 2020-10-12 and 2020-10-13) and keeps two pairs
+of days (26/27 March 2017 and 29/30 March 2020) in the order that download had them.
 
 Two warnings in the notebook output can be ignored:
 
@@ -94,9 +117,11 @@ permissions`, a reader reported that moving the project to a folder under their 
 directory and deleting the `data/` folder fixed it.
 
 Checked on this branch (Linux, amd64): in `Chapter03`, `Chapter04` and `Chapter05`,
-`make build` and `make up` start Jupyter, MLflow and Postgres, and every notebook of
+`make` builds the images and starts Jupyter, MLflow and Postgres, and every notebook of
 the chapter runs top to bottom against the tracking server. `make test` passes in
-`Chapter04` and `make tox` in `Chapter03`. The `Chapter08` copy builds and starts.
+`Chapter03` and `Chapter08`, and `make tox` in `Chapter03`. The `Chapter08` copy builds
+and starts. In the `Chapter05` workbench a model was also registered, moved to
+`Production` and loaded back through `models:/<name>/Production`.
 
 ## Chapter 7
 
@@ -104,12 +129,28 @@ the chapter runs top to bottom against the tracking server. `make test` passes i
 
 | File | Change | Why |
 |---|---|---|
-| `conda.yaml` | Python 3.10; pip dependencies come from the pinned `requirements.txt` | Same `git+git://` problem as Chapter 8 |
+| `conda.yaml` | Python 3.10; pip dependencies come from the pinned `requirements.txt`; its own environment name | Same `git+git://` problem as Chapter 8. For the name, see the note below |
 | `load_raw_data.py` | Loads `data/original_raw/data.csv` instead of downloading from Yahoo Finance | Yahoo changed its API after publication and the download broke |
 | `feature_set_generation.py` | Removed the leftover `raise Exception(...)` line | It stopped the step with `NameError: name 'x' is not defined` |
 
+MLflow reuses one conda environment for every project whose `conda.yaml` has the same
+contents; it does not look at `requirements.txt`. The `conda.yaml` files of Chapters 7,
+8 and 9 were identical at first, so the Chapter 8 project ran in the environment built
+for Chapter 7 and failed with `No module named 'xgboost'`. They now carry different
+names. If you built environments before that change, or if you change a
+`requirements.txt` yourself, remove the matching `mlflow-<hash>` conda environment so
+that it is built again.
+
+If you start `mlflow run` from an activated virtualenv, conda has to be initialised in
+that shell (`conda init`), or `MLFLOW_CONDA_HOME` has to point at the conda
+installation. Otherwise MLflow activates the virtualenv again instead of the project's
+conda environment, and the steps fail with missing modules.
+
 The lock uses Great Expectations 0.16.6, the release contemporary with MLflow 1.30.1;
-the checks in `check_verify_data.py` run on it unchanged.
+the checks in `check_verify_data.py` run on it unchanged. Running the pipeline rewrites
+`data/raw`, `data/staging` and `data/training` from the stored snapshot. The copies in
+the repository come from a later download (2021-04-02 to 2021-07-03), so git shows
+them as modified afterwards.
 
 Checked on this branch: `mlflow run . --experiment-name=psystock_data_pipelines`
 builds the conda environment and completes all three steps.
@@ -132,7 +173,7 @@ Applies to `psystock-training` and its copy in `psystock-training-docker/trainin
 
 | File | Change | Why |
 |---|---|---|
-| `conda.yaml` | Python 3.10; pip dependencies come from the pinned `requirements.txt` | The original installed MLflow's development branch through `git+git://`, a protocol GitHub has switched off, plus the retired `sklearn` package |
+| `conda.yaml` | Python 3.10; pip dependencies come from the pinned `requirements.txt`; its own environment name | The original installed MLflow's development branch through `git+git://`, a protocol GitHub has switched off, plus the retired `sklearn` package. For the name, see the note in Chapter 7 |
 | `main.py` | The model is registered as `runs:/<run_id>/model` instead of a path built from `artifact_uri` | **Behaviour change in MLflow 1.30.1:** a tracking server rejects a bare local path as a model source (`Invalid model version source`). The run URI points at the same model |
 | `register_model.py` | URI corrected to `runs:/<run_id>/model`, with a note that the run ID is a placeholder | The original URI contained an extra `artifacts/` segment |
 | `mlflow_db` | Migrated with `mlflow db upgrade` | MLflow 1.30.1 refuses to start on the 2021 database schema |
@@ -144,12 +185,16 @@ the server: `mlflow db upgrade sqlite:///mlflow_db`.
 The training image needs to know where the tracking server is, otherwise it falls back
 to local files and registration fails with `Model registry functionality is
 unavailable`. Pass it with `-e MLFLOW_TRACKING_URI=<tracking server URL>` on
-`docker run`.
+`docker run`. On Linux, `--network host` lets the container reach a server that
+listens on `localhost`. The container builds its conda environment when it starts, so
+it needs network access at that point.
 
 Checked on this branch: with `mlflow server --backend-store-uri sqlite:///mlflow_db
 --default-artifact-root ./tmp/` running, `mlflow run .` builds the conda environment,
-trains, evaluates and registers `training-model-psystock`. The training Docker image
-builds and completes the same pipeline.
+trains, evaluates and registers `training-model-psystock`.
+`mlflow run . -e register_model` registers a version once the placeholder run ID is
+replaced. The training Docker image builds and completes the same pipeline with
+`docker run --network host -e MLFLOW_TRACKING_URI=http://localhost:5000 <image>`.
 
 ## Chapter 9
 
@@ -157,13 +202,24 @@ builds and completes the same pipeline.
 |---|---|---|
 | `Makefile`, `gradflow/Makefile` | Both define `gradflow-light`; `gradflow/Makefile` keeps `gradflow-tracking` as an alias | The book runs `make gradflow-light` from `Chapter09/gradflow/`, where the target had a different name |
 | `mlflow_db` files | Migrated with `mlflow db upgrade` | Same schema error as in Chapter 8 |
-| `psystock-inference-api/` | Same `conda.yaml`, `main.py` and `register_model.py` fixes as the Chapter 8 training project | It is a copy of that project |
+| `psystock-inference-api/` | Same `conda.yaml`, `main.py` and `register_model.py` fixes as the Chapter 8 training project; `MLproject` got the `train_model`, `evaluate_model` and `register_model` entry points | It is a copy of that project. Without the entry points `mlflow run .` stopped with `Could not find train_model among entry points ['main']` |
 | `psystock-inference-batch/Dockerfile` | Pinned base image; installs from `requirements.txt`; copies `data/`; `ENTRYPOINT` split into separate arguments | The original `ENTRYPOINT` was a single string, which Docker cannot execute, and the image lacked `xgboost`, which the model needs |
+| `psystock-inference-api-aws-sagemaker/requirements.in`, `requirements.txt` (new) | Pinned lock with MLflow 1.30.1 and `boto3` | `api_predictions_client.py` and the `mlflow sagemaker` commands import `boto3`, which no other lock contains |
+
+The Production model in the committed tracking database was trained by the Chapter 8
+project and takes 14 inputs. `psystock-inference-api/train_model.py` reads its data
+file differently and, as in the original, also feeds the two index columns to the
+model, which then takes 16 inputs. The request examples of the chapter fit the
+14-input model.
 
 Serving: start models with `mlflow models serve -m models:/training-model-psystock/Production --no-conda`
-(or `--env-manager local`) from the pinned environment. Without that flag MLflow builds
-a separate environment from the model's own `conda.yaml`, which lists `mlflow` without
-a version and so installs the newest MLflow instead of 1.30.1.
+(or `--env-manager local`) from the pinned environment, and add `-p 5001` while the
+tracking server occupies port 5000. Without that flag MLflow builds a separate
+environment from the model's own `conda.yaml`, which lists `mlflow` without a version
+and so installs the newest MLflow instead of 1.30.1. When this was tried with the
+Chapter 1 model, the build took about 12 minutes, the environment received MLflow 3.18
+and NumPy 2, and the server did not start
+(`No module named 'mlflow.pyfunc.scoring_server.wsgi'`).
 
 Batch scoring in Docker: the container has to reach the tracking server and read the
 model files, which live under the server's `./tmp/` folder. On Linux, from
@@ -177,11 +233,25 @@ docker build -t psystock-inference-batch .
 docker run --network host -v "$(pwd)/../gradflow/tmp:/batch-scoring/tmp" -v "$(pwd)/data:/batch-scoring/data" psystock-inference-batch
 ```
 
+To run it without Docker, make the model files visible in the same way first
+(`ln -s ../gradflow/tmp tmp`), then run
+`MLFLOW_TRACKING_URI=http://localhost:5000 mlflow run . --env-manager local`.
+
+SageMaker: `mlflow sagemaker build-and-push-container` no longer works with MLflow
+1.30.1. The Dockerfile that MLflow generates installs the latest Miniconda on Ubuntu
+18.04, and that installer now stops with `Installer requires GLIBC >=2.28, but system
+has 2.27`. This is inside MLflow, not in the book's code, and is not fixed on this
+branch.
+
 Checked on this branch: `make gradflow-light` starts the server on the committed
 database, the registered Production model is served and answers both
-`application/json; format=pandas-split` and plain `application/json` requests, and the
-batch image scores `data/input.csv` into `data/output.csv`. The SageMaker steps were
-not run (they need an AWS account).
+`application/json; format=pandas-split` and plain `application/json` requests,
+`mlflow run .` in `psystock-inference-api` trains, evaluates and registers a model, and
+the batch image scores `data/input.csv` into a `data/output.csv` identical to the one
+in the repository, as does the run without Docker. `api_predictions_client.py` starts
+and stops at the point where it needs AWS settings. The SageMaker steps that need an
+AWS account (pushing the image, `mlflow sagemaker deploy` and a real call from the
+client) were not run.
 
 ## Chapter 10
 
@@ -205,7 +275,8 @@ Then, from a second terminal:
 curl -X POST http://localhost:8000/ -H "Content-Type: application/json" -d "[[1,1,0,0,0,0,1,1,0,0,0,1,0,0]]"
 ```
 
-Checked on this branch: the request returns a prediction from the stored XGBoost model.
+Checked on this branch: the request returns a prediction from the stored XGBoost model,
+the same value that `mlflow models serve` returns for the same row.
 The Databricks archive `databricks-notebooks/bitpred_poc.dbc` was not run (it needs a
 Databricks workspace).
 
@@ -214,9 +285,15 @@ Databricks workspace).
 No code changes. `model_performance_drifts/requirements.in` and `requirements.txt` (new)
 pin `evidently==0.1.19.dev0`, the release contemporary with the book: the notebooks use
 its `Dashboard` and `tabs` API, which later Evidently releases changed and then removed.
-That release does not work with NumPy 1.24, so the lock holds NumPy at 1.23.
+That release does not work with NumPy 1.24, so the lock holds NumPy at 1.23. It also
+asks for the `dataclasses` backport; the lock holds it at 0.6, because pip cannot
+install the newer releases of it on Python 3.10.
 
-Checked on this branch: the three notebooks run top to bottom and write their reports.
+Checked on this branch: the three notebooks run top to bottom and write their reports,
+and `mlflow ui --backend-store-uri sqlite:///mlflow_db`, started in `Chapter11/`, opens
+the database stored there.
+The HTML and JSON reports in the repository are the book's originals; the regenerated
+ones were not committed.
 
 ## Chapter 12
 
@@ -235,8 +312,9 @@ from the book's screenshots because PyCaret 3 ships newer versions of them.
 
 Checked on this branch: the three PyCaret notebooks run up to that last cell and log
 their experiments. With the plugin installed (`pip install -e .` in
-`mlflow-pystock-plugin/`), `mlflow deployments help`, `create`, `list`, `get` and
-`run-local` with `-t psystock` all answer. `mvn package` builds the Java example, and
+`mlflow-pystock-plugin/`), `mlflow deployments help`, `create`, `list`, `get`,
+`update`, `predict`, `run-local` and `delete` with `-t psystock` all answer.
+`mvn package` builds the Java example (checked with JDK 21 and Maven 3.9), and
 `java -jar target/java-maven-command-line-1.0-SNAPSHOT.jar` logs a parameter, a metric
 and a tag to a run on a local tracking server. The Databricks archive
 `mlflow-example-r/r_sample.dbc` was not run.
