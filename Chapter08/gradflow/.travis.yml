@@ -1,6 +1,6 @@
 language: python
 os: linux
-dist: jammy
+dist: bionic
 jobs:
   include:
     - name: "docker-compose-build"

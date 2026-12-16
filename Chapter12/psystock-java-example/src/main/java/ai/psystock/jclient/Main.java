@@ -14,11 +14,8 @@ public class Main {
     public static void main(String[] args) {
 
         MlflowClient mlflowClient=new MlflowClient();
-        // The book used the fixed run ID "test". No tracking server has a run with that
-        // ID, so the calls below stopped with RESOURCE_DOES_NOT_EXIST. A run is created
-        // here and its ID is used instead.
-        RunInfo runInfo = mlflowClient.createRun();
-        String runId = runInfo.getRunId();
+        // Create a run in the default experiment and log to it.
+        String runId = mlflowClient.createRun().getRunId();
         RunStatus runStatus = RunStatus.FINISHED;
         
         MlflowContext mlflowContext = new MlflowContext();
@@ -29,6 +26,5 @@ public class Main {
         client.setTag(runId,"origin","HelloWorldFluent Java Example");
 
          mlflowClient.setTerminated(runId, runStatus, System.currentTimeMillis());
-         System.out.println("Logged run " + runId);
     }
 }

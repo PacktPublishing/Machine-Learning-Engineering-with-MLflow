@@ -1,15 +1,14 @@
-FROM python:3.10.11-slim-bullseye
+FROM python:3.10-slim
 
 EXPOSE 5000
 
 ARG MLFLOW_VERSION
 ARG SERVER_DIR=/server
 
-# Pinned, tested dependency set for the tracking server (see requirements.in).
-# MLFLOW_VERSION (from .env) has to match the MLflow version pinned there,
-# otherwise pip stops with a conflict.
+# requirements.txt pins the server's dependencies to a tested set (generated from
+# requirements.in). MLFLOW_VERSION has to match the MLflow version pinned there.
 COPY ./requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir "mlflow==${MLFLOW_VERSION}" -r /tmp/requirements.txt && \
+RUN pip install --no-cache-dir -r /tmp/requirements.txt "mlflow==${MLFLOW_VERSION}" && \
     mkdir -p ${SERVER_DIR}
 
 COPY ./scripts/wait-for-it.sh ${SERVER_DIR}/

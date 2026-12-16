@@ -1,7 +1,0 @@
-# Test dependencies for the "test" target of the Jupyter image.
-# requirements.test.txt next to this file is the pinned lock generated from it, using
-# the main requirements.txt as constraints so both sets stay compatible:
-#   uv pip compile --universal --python-version 3.10 --exclude-newer 2023-04-10 \
-#       --no-header -c ../../requirements.txt requirements.test.in -o requirements.test.txt
-pytest
-pytest-dependency

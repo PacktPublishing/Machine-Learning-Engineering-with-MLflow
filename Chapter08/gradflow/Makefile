@@ -21,9 +21,9 @@ include .env  # environment variables used in docker-compose stack
 
 MAKEFILE_DIR = $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 
-# Compose V1 (the standalone docker-compose command) was retired in 2023. Use it
-# when it is installed, otherwise fall back to the "docker compose" plugin.
-DOCKER_COMPOSE := $(shell command -v docker-compose > /dev/null 2>&1 && echo docker-compose || echo docker compose)
+# Docker Compose v2 is the "docker compose" plugin; fall back to the standalone
+# docker-compose command where the plugin is not installed.
+DOCKER_COMPOSE := $(shell if docker compose version > /dev/null 2>&1; then echo "docker compose"; else echo "docker-compose"; fi)
 
 PRUNE_OPTS = -f
 

@@ -36,8 +36,8 @@
           </archive>
         </configuration>
       </plugin>
-      <!-- Puts the MLflow client and its dependencies into the JAR, so that
-           "java -jar target/java-maven-command-line-1.0-SNAPSHOT.jar" can run. -->
+      <!-- Bundles the MLflow client and its dependencies into the JAR, so that
+           "java -jar" can run it without a separate classpath. -->
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-shade-plugin</artifactId>

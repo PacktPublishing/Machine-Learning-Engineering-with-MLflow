@@ -1,23 +1,18 @@
-# Direct dependencies for the Chapter 11 monitoring notebooks (MLflow 1.30.1, Python 3.10).
+# Direct dependencies for the monitoring notebooks (MLflow 1.30.1, Python 3.10).
 # requirements.txt next to this file is the fully pinned lock generated from it:
 #   uv pip compile --universal --python-version 3.10 --exclude-newer 2023-04-10 \
 #       --no-header requirements.in -o requirements.txt
 mlflow==1.30.1
 # MLflow 1.x imports pkg_resources, which newer setuptools releases no longer ship.
 setuptools<81
-# Newest releases of these libraries that MLflow 1.30.1 was tested with.
-scikit-learn<=1.1.2
-xgboost<=1.6.2
-pandas
-# Evidently 0.1.19 uses np.object, which NumPy 1.24 removed.
-numpy<1.24
-# The notebooks use the Dashboard and tabs API of Evidently as it was when the book
-# was written (June 2021). Later releases changed that API and then removed it.
+# The notebooks use the Dashboard and tabs API of the Evidently release the book was
+# written with. Later releases changed that API and then removed it.
 evidently==0.1.19.dev0
-# Evidently 0.1.19 asks for the dataclasses backport. Its newest releases (0.7, 0.8)
-# are only for Python 3.6 and pip does not install them on Python 3.10; 0.6 installs,
-# and Python uses its own dataclasses module in any case.
-dataclasses<0.7
+# That Evidently release uses NumPy names that NumPy 1.24 removed.
+numpy<1.24
+xgboost
+scikit-learn
+pandas
 # Used by MLflow's XGBoost autologging to save the feature importance plot.
 matplotlib
 # To open the notebooks.
