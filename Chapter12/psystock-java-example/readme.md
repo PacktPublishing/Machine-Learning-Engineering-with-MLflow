@@ -51,6 +51,10 @@ The application can now be run by executing
 java -jar target/java-maven-command-line-1.0-SNAPSHOT.jar
 ```
 
+The application logs a run to an MLflow tracking server, so start one first and point
+the `MLFLOW_TRACKING_URI` environment variable at it, for example
+`export MLFLOW_TRACKING_URI=http://localhost:5000`.
+
 
 ## Built With
 

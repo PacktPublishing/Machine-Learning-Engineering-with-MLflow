@@ -14,15 +14,16 @@ public class Main {
     public static void main(String[] args) {
 
         MlflowClient mlflowClient=new MlflowClient();
-        String runId="test";
+        // Create a run in the default experiment and log to it.
+        String runId = mlflowClient.createRun().getRunId();
         RunStatus runStatus = RunStatus.FINISHED;
         
         MlflowContext mlflowContext = new MlflowContext();
         MlflowClient client = mlflowContext.getClient();
         
-        client.logParam("test","alpha", "0.5");
-        client.logMetric("test","rmse", 0.786);
-        client.setTag("test","origin","HelloWorldFluent Java Example");
+        client.logParam(runId,"alpha", "0.5");
+        client.logMetric(runId,"rmse", 0.786);
+        client.setTag(runId,"origin","HelloWorldFluent Java Example");
 
          mlflowClient.setTerminated(runId, runStatus, System.currentTimeMillis());
     }

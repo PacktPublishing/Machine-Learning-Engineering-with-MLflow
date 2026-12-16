@@ -182,3 +182,61 @@ database, the registered Production model is served and answers both
 `application/json; format=pandas-split` and plain `application/json` requests, and the
 batch image scores `data/input.csv` into `data/output.csv`. The SageMaker steps were
 not run (they need an AWS account).
+
+## Chapter 10
+
+| File | Change | Why |
+|---|---|---|
+| `mlflow-ray-serve-integration/ray_serving.py` | Rewritten as a Ray Serve 2 deployment (`@serve.deployment`, `serve.run`). By default it loads the model stored under `tmp/`, accepts a JSON list of rows over HTTP, and keeps running until you stop it | The book's listing uses the Ray Serve 1.x API (`client.create_backend`). Ray removed that API, and Ray 1.x cannot be installed on Python 3.10. The registry URI in the original also had a typo (`model:/` for `models:/`) |
+| `mlflow-ray-serve-integration/requirements.in`, `requirements.txt` (new) | Pinned lock with Ray 2.3.1 | |
+
+This is the one example on this branch whose code is structured differently from the
+printed listing.
+
+To try it, from `Chapter10/mlflow-ray-serve-integration/`:
+
+```bash
+python ray_serving.py
+```
+
+Then, from a second terminal:
+
+```bash
+curl -X POST http://localhost:8000/ -H "Content-Type: application/json" -d "[[1,1,0,0,0,0,1,1,0,0,0,1,0,0]]"
+```
+
+Checked on this branch: the request returns a prediction from the stored XGBoost model.
+The Databricks archive `databricks-notebooks/bitpred_poc.dbc` was not run (it needs a
+Databricks workspace).
+
+## Chapter 11
+
+No code changes. `model_performance_drifts/requirements.in` and `requirements.txt` (new)
+pin `evidently==0.1.19.dev0`, the release contemporary with the book: the notebooks use
+its `Dashboard` and `tabs` API, which later Evidently releases changed and then removed.
+That release does not work with NumPy 1.24, so the lock holds NumPy at 1.23.
+
+Checked on this branch: the three notebooks run top to bottom and write their reports.
+
+## Chapter 12
+
+| File | Change | Why |
+|---|---|---|
+| `automl_pycaret/` and `automl_pycaret_fraud/`: `requirements.in`, `requirements.txt` (new) | Pinned lock with PyCaret 3.0.0 | PyCaret 2, which the book used, does not install on Python 3.10. PyCaret 3 runs the notebooks' code unchanged. This lock is resolved for Python 3.10 on Linux only (the reason is in `requirements.in`) |
+| `automl_pycaret_fraud/creditcard.csv` | Renamed from `credicard.csv` | The notebook reads `creditcard.csv` |
+| `automl_pycaret_fraud/training_data.csv` (new) | Copy of the file in `automl_pycaret/` | The copy of `automl_psystock_mlflow.ipynb` in this folder reads it |
+| `mlflow-pystock-plugin/mlflow_psystock_plugin/` | Folder renamed from `mlflow-psystock-plugin`; `f_deployment_name` corrected to `p_deployment_name` | A folder with hyphens in its name cannot be imported as a Python package, and the variable was undefined |
+| `mlflow-pystock-plugin/setup.py` | The deployment target is registered as `psystock` instead of `faketarget` | Matches the comment in the file and the name of the plugin |
+| `psystock-java-example/` | `Main.java` moved to the folder that matches its package; `mainClass` corrected; MLflow client 1.30.1; the JAR bundles its dependencies; the program creates a run instead of logging to a run called `test`; the readme mentions the tracking server | `java -jar` failed with `Could not find or load main class`, and no run with the ID `test` exists |
+
+The last cell of each PyCaret notebook is `!mlflow ui`, which starts the UI and keeps
+running until you interrupt it. The models PyCaret compares, and their scores, differ
+from the book's screenshots because PyCaret 3 ships newer versions of them.
+
+Checked on this branch: the three PyCaret notebooks run up to that last cell and log
+their experiments. With the plugin installed (`pip install -e .` in
+`mlflow-pystock-plugin/`), `mlflow deployments help`, `create`, `list`, `get` and
+`run-local` with `-t psystock` all answer. `mvn package` builds the Java example, and
+`java -jar target/java-maven-command-line-1.0-SNAPSHOT.jar` logs a parameter, a metric
+and a tag to a run on a local tracking server. The Databricks archive
+`mlflow-example-r/r_sample.dbc` was not run.

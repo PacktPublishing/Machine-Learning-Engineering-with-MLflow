@@ -11,6 +11,6 @@ setup(
     install_requires=["mlflow"],
     entry_points={
         # Define a MLflow model deployment plugin for target 'psystock'
-        "mlflow.deployments": "faketarget=mlflow_psystock_plugin.psystock_deployment_plugin",
+        "mlflow.deployments": "psystock=mlflow_psystock_plugin.psystock_deployment_plugin",
     },
 )
