@@ -18,7 +18,7 @@ def get_version():
     """
     version_file2 = os.path.join(
         HERE, EXP_DIR, "workbench", "__init__.py")
-    with open(version_file2) as f:
+    with open(version_file2, encoding="utf-8") as f:
         init_contents = f.read().strip()
 
         exp = r"^__version__ = ['\"]([^'\"]*)['\"]"
@@ -26,7 +26,7 @@ def get_version():
         if mo:
             return mo.group(1)
 
-        raise ValueError("Unable to find version string in %s." % (f,))
+        raise ValueError(f"Unable to find version string in {version_file2}.")
 
 
 def get_long_description():
@@ -60,7 +60,7 @@ setup(
     packages=find_packages(EXP_DIR),
     package_dir={"": EXP_DIR},
     include_package_data=True,
-    python_requires="==3.7.*",
+    python_requires=">=3.7",
     install_requires=[
     ],
     extras_require={
@@ -68,7 +68,6 @@ setup(
             "black",
             "flake8",
             "pylint",
-            "pylint-fail-under",
             "pytest",
             "rope",
             "tox"

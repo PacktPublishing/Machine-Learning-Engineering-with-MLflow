@@ -21,6 +21,10 @@ include .env  # environment variables used in docker-compose stack
 
 MAKEFILE_DIR = $(dir $(realpath $(firstword $(MAKEFILE_LIST))))
 
+# Compose V1 (the standalone docker-compose command) was retired in 2023. Use it
+# when it is installed, otherwise fall back to the "docker compose" plugin.
+DOCKER_COMPOSE := $(shell command -v docker-compose > /dev/null 2>&1 && echo docker-compose || echo docker compose)
+
 PRUNE_OPTS = -f
 
 BUILDKIT = 1
@@ -124,7 +128,7 @@ build:
 	JUPYTER_TARGET=${JUPYTER_TARGET} JUPYTER_USERNAME=${JUPYTER_USERNAME} \
 	MLFLOW_VERSION=${MLFLOW_VERSION} \
 	POSTGRES_UID=${POSTGRES_UID} POSTGRES_GID=${POSTGRES_GID} \
-	docker-compose build ${BUILD_OPTS}
+	${DOCKER_COMPOSE} build ${BUILD_OPTS}
 
 ${MLFLOW_ARTIFACT_STORE}:
 	mkdir -p ${MLFLOW_ARTIFACT_STORE}
@@ -139,7 +143,7 @@ up: ${MLFLOW_ARTIFACT_STORE} ${POSTGRES_STORE}
 	JUPYTER_UID=${JUPYTER_UID} JUPYTER_USERNAME=${JUPYTER_USERNAME} \
 	JUPYTER_ENABLE_LAB=${JUPYTER_ENABLE_LAB} \
 	POSTGRES_UID=${POSTGRES_UID} POSTGRES_GID=${POSTGRES_GID} \
-	docker-compose up ${UP_OPTS}
+	${DOCKER_COMPOSE} up ${UP_OPTS}
 
 run: ${MLFLOW_ARTIFACT_STORE} ${POSTGRES_STORE}
 	JUPYTER_BASE_IMAGE=${JUPYTER_BASE_IMAGE} JUPYTER_BASE_VERSION=${JUPYTER_BASE_VERSION} \
@@ -148,10 +152,10 @@ run: ${MLFLOW_ARTIFACT_STORE} ${POSTGRES_STORE}
 	JUPYTER_UID=${JUPYTER_UID} JUPYTER_USERNAME=${JUPYTER_USERNAME} \
 	JUPYTER_ENABLE_LAB=${JUPYTER_ENABLE_LAB} \
 	POSTGRES_UID=${POSTGRES_UID} POSTGRES_GID=${POSTGRES_GID} \
-	docker-compose run ${RUN_OPTS}
+	${DOCKER_COMPOSE} run ${RUN_OPTS}
 
 down:
-	docker-compose down ${DOWN_OPTS}
+	${DOCKER_COMPOSE} down ${DOWN_OPTS}
 down-all: DOWN_OPTS:=${DOWN_ALL_OPTS}
 down-all: down
 

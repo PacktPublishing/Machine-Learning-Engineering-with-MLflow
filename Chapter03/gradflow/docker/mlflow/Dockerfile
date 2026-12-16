@@ -1,11 +1,15 @@
-FROM python:3.7
+FROM python:3.10.11-slim-bullseye
 
 EXPOSE 5000
 
 ARG MLFLOW_VERSION
 ARG SERVER_DIR=/server
 
-RUN pip install mlflow==$MLFLOW_VERSION psycopg2==2.8.* && \
+# Pinned, tested dependency set for the tracking server (see requirements.in).
+# MLFLOW_VERSION (from .env) has to match the MLflow version pinned there,
+# otherwise pip stops with a conflict.
+COPY ./requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir "mlflow==${MLFLOW_VERSION}" -r /tmp/requirements.txt && \
     mkdir -p ${SERVER_DIR}
 
 COPY ./scripts/wait-for-it.sh ${SERVER_DIR}/

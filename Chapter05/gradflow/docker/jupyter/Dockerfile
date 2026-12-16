@@ -9,31 +9,19 @@ ARG JUPYTER_USERNAME
 ENV HOME_DIR=/home/$JUPYTER_USERNAME
 ENV WORK_DIR=$HOME_DIR/work
 
-RUN conda install --quiet --yes \
-        'mlflow='$MLFLOW_VERSION \
-        'psycopg2=2.8.*' \
-        'conda-build' \
-        'tqdm' \
-        'jupyter_contrib_nbextensions' \
-        'jupyter_nbextensions_configurator' && \
-    conda build purge-all && \
-    fix-permissions $CONDA_DIR
-
 USER root
-RUN ldconfig && \
-    jupyter nbextension enable toc2/main --sys-prefix && \
-    jupyter nbextension enable collapsible_headings/main --sys-prefix && \
-    mkdir -p $MLFLOW_ARTIFACT_STORE
+RUN mkdir -p $MLFLOW_ARTIFACT_STORE
 
 USER $NB_UID
 
-# Install Python dependencies from requirements.txt in advance
+# Install the pinned Python dependencies in advance. requirements.txt is the lock
+# generated from requirements.in; MLFLOW_VERSION (from .env) has to match the MLflow
+# version pinned there, otherwise pip stops with a conflict.
 # Useful for development since changes in code will not trigger a layer re-build
 WORKDIR $WORK_DIR
 COPY ./requirements.txt ./
-RUN pip install --upgrade pip && \
-    pip install -r ./requirements.txt && \
-    fix-permissions $HOME_DIR
+RUN pip install --no-cache-dir "mlflow==${MLFLOW_VERSION}" -r ./requirements.txt && \
+    fix-permissions $CONDA_DIR
 
 # install experiment code in editable mode
 COPY ./setup.py ./
@@ -57,7 +45,7 @@ COPY ./tests/docker ${TEST_DIR}/docker
 COPY ./tests/run_docker_tests.sh ${TEST_DIR}/
 COPY ./docker/jupyter/scripts/wait-for-it.sh ${TEST_DIR}/
 USER root
-RUN chmod +x ${TEST_DIR}/wait-for-it.sh
+RUN chmod +x ${TEST_DIR}/wait-for-it.sh ${TEST_DIR}/run_docker_tests.sh
 USER $NB_UID
 
 WORKDIR ${TEST_DIR}

@@ -1,2 +1,26 @@
-pytest
-pytest-dependency
+colorama==0.4.6 ; sys_platform == 'win32'
+    # via
+    #   -c ../../requirements.txt
+    #   pytest
+exceptiongroup==1.1.1 ; python_full_version < '3.11'
+    # via pytest
+iniconfig==2.0.0
+    # via pytest
+packaging==21.3
+    # via
+    #   -c ../../requirements.txt
+    #   pytest
+pluggy==1.0.0
+    # via pytest
+pyparsing==3.0.9
+    # via
+    #   -c ../../requirements.txt
+    #   packaging
+pytest==7.3.0
+    # via
+    #   -r requirements.test.in
+    #   pytest-dependency
+pytest-dependency==0.5.1
+    # via -r requirements.test.in
+tomli==2.0.1 ; python_full_version < '3.11'
+    # via pytest

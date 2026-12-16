@@ -1,13 +1,9 @@
-FROM python:3.7-slim
+FROM python:3.10.11-slim-bullseye
 
-# install git; needed for pip if the repo has git dependencies
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends git && \
-    apt-get purge -y --auto-remove && \
-    rm -rf /var/lib/apt/lists/*
-
+# Pinned development tools (see requirements.in). git is no longer installed: none of
+# the pinned requirements is a git dependency.
 COPY docker/python-dev/requirements.txt /install/
-RUN pip install -r /install/requirements.txt && \
+RUN pip install --no-cache-dir -r /install/requirements.txt && \
     rm -rf /install
 
 COPY ./ /repo/

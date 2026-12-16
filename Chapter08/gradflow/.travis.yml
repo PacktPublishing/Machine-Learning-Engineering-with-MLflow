@@ -1,6 +1,6 @@
 language: python
 os: linux
-dist: bionic
+dist: jammy
 jobs:
   include:
     - name: "docker-compose-build"
@@ -15,8 +15,8 @@ jobs:
       after_script:
         - ls -la ./data/ # mlflow artifact & tracking data
     - name: "tox"
-      env: TOX_PYTHON_ENV=py37
-      python: 3.7
+      env: TOX_PYTHON_ENV=py310
+      python: "3.10"
       before_install:
         - pwd
         - ls -la
