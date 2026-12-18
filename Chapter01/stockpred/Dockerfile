@@ -1,12 +1,5 @@
-FROM continuumio/miniconda3
+FROM continuumio/miniconda3:23.3.1-0
 
-RUN pip install mlflow>=1.18.0 \
-    && pip install numpy \
-    && pip install scipy \
-    && pip install pandas \
-    && pip install scikit-learn \
-    && pip install cloudpickle \
-    && pip install pandas_datareader==0.10.0
-    && pip install yfinance
-    
-
+# Pinned, tested dependency set for MLflow 1.30.1 (see requirements.in).
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt

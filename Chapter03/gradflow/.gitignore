@@ -121,3 +121,6 @@ dmypy.json
 # Pyre type checker
 .pyre/:q
 
+
+# output of notebooks/stockpred_randomizer.ipynb
+notebooks/randomizer_model/

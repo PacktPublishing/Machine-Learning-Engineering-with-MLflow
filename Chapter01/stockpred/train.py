@@ -2,8 +2,7 @@ import warnings
 
 import numpy as np
 import datetime
-import pandas_datareader.data as pdr
-import yfinance as yfin
+import pandas as pd
 from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import classification_report
@@ -13,12 +12,14 @@ from sklearn.metrics import f1_score
 
 import mlflow.sklearn
 
+TRAINING_DATA_FILE = "data/btc_usd.csv"
 
 def acquire_training_data():
-    yfin.pdr_override()
-    start = datetime.datetime(2019, 7, 1)
-    end = datetime.datetime(2019, 9, 30)
-    df = pdr.DataReader("BTC-USD", 'yahoo', start, end)
+    # The book downloaded daily BTC-USD prices for 2019-07-01 to 2019-09-30 from
+    # Yahoo Finance through pandas-datareader. Yahoo has changed its API several
+    # times since publication, which broke that download, so the same data is read
+    # from a snapshot stored with the project.
+    df = pd.read_csv(TRAINING_DATA_FILE, index_col="Date", parse_dates=True)
     return df
 
 def digitize(n):

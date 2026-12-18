@@ -20,7 +20,9 @@ def workflow():
         evaluate_run = _run("evaluate_model")        
 
 
-        model_uri = os.path.join(train_run.info.artifact_uri,"model")
+        # MLflow 1.30.1 only accepts a local path as a model source when it is tied to
+        # its run, so the model is registered through its run URI.
+        model_uri = "runs:/{}/model".format(train_run.info.run_id)
         mlflow.register_model(
            model_uri,
             "training-model-psystock")

@@ -1,16 +1,12 @@
-name: pystock-data-features
+name: pystock-training-docker
 channels:
   - defaults
 dependencies:
-  - python=3.8.5
-  - numpy=1.20.1
-  - scipy
-  - pandas
-  - cloudpickle
+  - python=3.10
+  - pip
   - pip:
-    - git+git://github.com/mlflow/mlflow
-    - sklearn
-    - pandas_datareader
-    - great-expectations==0.13.15
-    - pandas-profiling
-    - xgboost
+    # Fully pinned dependency set for MLflow 1.30.1 (generated from requirements.in).
+    - -r requirements.txt
+# MLflow reuses one conda environment for every project whose conda.yaml has the same
+# contents; it does not look at requirements.txt. The name above is therefore different
+# in each project that has different requirements.

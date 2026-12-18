@@ -1,0 +1,14 @@
+# Direct dependencies for the feature store example (Python 3.10).
+# requirements.txt next to this file is the fully pinned lock generated from it:
+#   uv pip compile --universal --python-version 3.10 --exclude-newer 2023-04-10 \
+#       --no-header requirements.in -o requirements.txt
+# The book's feature definitions use the Feast 0.10 API (Feature, ValueType, input=).
+# Feast 0.10.8 declares a dependency as "tenacity>=7.*", which pip 24.1 and later
+# reject. Install the lock with an older pip:  python -m pip install "pip<24.1"
+feast==0.10.8
+# Feast 0.10 predates protobuf 4 and pandas 2 and does not work with either.
+protobuf<3.21
+pandas<2
+setuptools<81
+# To open add_features.ipynb.
+notebook

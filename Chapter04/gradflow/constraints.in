@@ -1,0 +1,26 @@
+# Versions the workbench images may install (MLflow 1.30.1, Python 3.10).
+# constraints.txt next to this file is the fully pinned set generated from it:
+#   uv pip compile --universal --python-version 3.10 --exclude-newer 2023-04-10 \
+#       --no-header constraints.in -o constraints.txt
+# The Jupyter image passes it to pip with -c, so the packages listed in
+# requirements.txt are installed at these tested versions.
+mlflow==1.30.1
+# MLflow 1.x imports pkg_resources, which newer setuptools releases no longer ship.
+setuptools<81
+psycopg2-binary
+tqdm
+# Libraries used by the notebooks of Chapters 3 to 5.
+scikit-learn
+pandas
+numpy
+scipy
+matplotlib
+cloudpickle
+pandas-datareader
+xgboost
+# TensorFlow 2.12 is the first release that declares which NumPy versions it supports.
+tensorflow>=2.12
+hyperopt
+# Test image.
+pytest
+pytest-dependency
